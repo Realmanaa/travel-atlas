@@ -4,10 +4,10 @@
 @media(max-width:820px){main{display:flex;flex-direction:column}#map{order:-1;height:450px}section{height:480px}.stats{gap:15px}.stats b{font-size:26px}header{height:68px}nav{margin:18px 0}.brand{display:none}.pin span{font-size:11px;left:23px}.tag{font-size:10px}footer{flex-wrap:wrap}}
 </style>
 <header><div class="row"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#174c42"/><path d="M9 29L30 8 23 31 18 21Z" fill="#fff8e6"/><path d="M18 21L30 8 15 25" fill="#e47842"/></svg><b>旅跡</b><small class="brand">TRAVEL ATLAS</small></div><button class="primary" id="add">＋ 新增足跡</button></header>
-<nav style="width:min(92%,1280px);margin-inline:auto"><div><small style="color:#af502b">TRAVEL / FIELD JOURNAL</small><h1>我的旅行足跡</h1></div><div class="stats" id="stats"></div></nav>
+<nav style="width:min(92%,1280px);margin-inline:auto"><div><small style="color:#af502b">ASIA / FIELD JOURNAL</small><h1>我的旅行足跡</h1></div><div class="stats" id="stats"></div></nav>
 <main><section><aside><div class="row"><strong>旅行紀錄</strong><small>最新優先 ↓</small></div><input type="search" id="query" placeholder="搜尋城市、國家或旅途筆記" aria-label="搜尋旅行紀錄"></aside><div id="list"></div></section>
 <section id="map"><canvas></canvas><div class="mono tag">✦　足跡地圖　/　可拖曳</div><div id="marks"></div><div class="tools"><button title="放大">＋</button><button title="縮小">−</button><button title="顯示全部足跡">◎</button></div><div class="credit">Map data · Natural Earth</div><div hidden id="card"></div></section></main>
-<footer><span id="status">虛構示範行程 · 變更只儲存在此瀏覽器</span><span>拖曳地圖探索世界，點選地標查看筆記</span></footer>
+<footer><span id="status">旅跡 · 亞洲篇 · 變更只儲存在此瀏覽器</span><span>拖曳地圖探索世界，點選地標查看筆記</span></footer>
 <dialog><form><div class="row"><strong id="heading"></strong><button type="button" id="closeBtn">關閉</button></div>
 <label>城市或地點<input id="city" required maxlength="30" pattern=".*\S.*" list="places" placeholder="輸入或選擇常用城市"><datalist id="places"></datalist></label>
 <label>國家／地區<input id="country" required maxlength="30" pattern=".*\S.*"></label>
@@ -17,14 +17,18 @@
 <label>旅途筆記<textarea rows="3" maxlength="600" id="note"></textarea></label>
 <div class="row"><button type="button" id="del">刪除足跡</button><button class="primary">儲存足跡</button></div></form></dialog>
 <script>
-const $=s=>document.querySelector(s), el=id=>$('#'+id),db='atlas.demo.v1',dlg=$('dialog'),c=$('canvas'),ctx=c.getContext('2d'),img=new Image()
-const catalog={羅馬:['義大利',41.9,12.5],巴塞隆納:['西班牙',41.39,2.17],東京:['日本',35.68,139.69],大阪:['日本',34.69,135.5],京都:['日本',35,135.77],高松:['日本',34.34,134.05],香港:['香港',22.32,114.17],新加坡:['新加坡',1.29,103.85],峇里島:['印尼',-8.41,115.19],吉隆坡:['馬來西亞',3.14,101.69],台北:['台灣',25.03,121.56],台中:['台灣',24.15,120.67],高雄:['台灣',22.63,120.3],台南:['台灣',23,120.2],曼谷:['泰國',13.75,100.5],首爾:['韓國',37.57,126.98],巴黎:['法國',48.86,2.35],倫敦:['英國',51.51,-.12],紐約:['美國',40.71,-74],雪梨:['澳洲',-33.87,151.21],河內:['越南',21.03,105.85],胡志明市:['越南',10.78,106.7]}
+const $=s=>document.querySelector(s), el=id=>$('#'+id),db='atlas.chris.v2',dlg=$('dialog'),c=$('canvas'),ctx=c.getContext('2d'),img=new Image()
+const catalog={飛驒高山:['日本',36.14,137.25],越南:['越南',16,107],東京:['日本',35.68,139.69],大阪:['日本',34.69,135.5],京都:['日本',35,135.77],高松:['日本',34.34,134.05],香港:['香港',22.32,114.17],新加坡:['新加坡',1.29,103.85],峇里島:['印尼',-8.41,115.19],吉隆坡:['馬來西亞',3.14,101.69],台北:['台灣',25.03,121.56],台中:['台灣',24.15,120.67],高雄:['台灣',22.63,120.3],台南:['台灣',23,120.2],曼谷:['泰國',13.75,100.5],首爾:['韓國',37.57,126.98],巴黎:['法國',48.86,2.35],倫敦:['英國',51.51,-.12],紐約:['美國',40.71,-74],雪梨:['澳洲',-33.87,151.21],河內:['越南',21.03,105.85],胡志明市:['越南',10.78,106.7]}
 for(let name in catalog)el('places').append(new Option(name,name))
 let rows=[
-['巴黎','2025-09','沿著塞納河散步，記下橋上的光影。'],
-['倫敦','2025-07','搭雙層巴士穿過市中心。'],
-['羅馬','2025-05','傍晚走進廣場，聽見街頭樂手的吉他聲。'],
-['巴塞隆納','2025-03','在舊城區尋找彩色磁磚。']
+['吉隆坡','2026-08','雙峰塔、粉紅清真寺與中央市場。'],
+['峇里島','2026-06','一個人的峇里島旅行，體驗了立槳 SUP。'],
+['新加坡','2026-06','在轉機的空檔，走進城市，留了一天給散步。'],
+['香港','2026-03','獨自走到海運觀點，從尖沙咀望向維多利亞港。'],
+['高松','2025-11','四國十日之旅，足跡延伸至小豆島、祖谷、仁淀川與松山。'],
+['飛驒高山','2025-04','從名古屋出發，沿途經過下呂、飛驒高山、上高地與白川鄉。'],
+['東京','2025-04','東京與周邊，走過川越、台場、橫濱與迪士尼。'],
+['越南','2024-11','從越南返回台灣。地標僅概略標示國家位置，月份為返台時間。']
 ].map(([city,date,note])=>{let [country,lat,lon]=catalog[city];return {city,country,lat,lon,date,note}})
 try{rows=JSON.parse(localStorage.getItem(db))||rows}catch{}
 let active=null,visible=[],w,h,x,y,z,mask,drag
@@ -33,7 +37,7 @@ function fit(){
 let bounds=k=>{let a=visible.map(r=>r[k]);return [Math.min(...a),Math.max(...a)]}
 let [l,r]=bounds('lon'),[b,t]=bounds('lat')
 x=visible.length?(l+r)/2:0;y=visible.length?(t+b)/2:0
-z=visible.length?Math.min(28,(w-106)/(r-l||1),(h-145)/(t-b||1)):Math.min(w/360,h/180)
+z=visible.length?Math.min(16,(w-106)/(r-l||1),(h-145)/(t-b||1)):Math.min(w/360,h/180)
 draw()}
 function draw(){
 ctx.clearRect(0,0,w,h)
